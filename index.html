@@ -3,99 +3,245 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TikTok Hunter</title>
+
 <style>
-*{box-sizing:border-box}
-body{background:#080b12;color:white;font-family:Arial;padding:18px}
-main{max-width:480px;margin:30px auto;background:#151b27;padding:22px;border-radius:18px}
-h1{text-align:center;color:#25f4ee}
-p{text-align:center;color:#aaa}
-button,select{width:100%;padding:14px;margin:7px 0;border:0;border-radius:9px;font-size:16px}
-button{background:#25f4ee;font-weight:bold}
-select{background:#080b12;color:white;border:1px solid #444}
-.item{background:#202a3a;padding:12px;margin:9px 0;border-radius:10px;direction:ltr;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.item button{width:auto;padding:9px;font-size:12px;margin:0}
-small{color:#bbb}
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  background: #080d16;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 500px;
+  margin: 35px auto;
+  padding: 25px;
+  background: #111c2b;
+  border: 1px solid #24364b;
+  border-radius: 20px;
+}
+
+h1 {
+  text-align: center;
+  color: #20e6df;
+  font-size: 30px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #9aabba;
+  margin-bottom: 30px;
+}
+
+label {
+  display: block;
+  margin: 18px 0 9px;
+}
+
+select {
+  width: 100%;
+  padding: 14px;
+  background: #091321;
+  color: white;
+  border: 1px solid #31465e;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 15px;
+  border: 0;
+  border-radius: 10px;
+  background: #20d9d3;
+  color: #06121a;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled { opacity: .5; }
+
+.secondary {
+  background: #25374c;
+  color: white;
+}
+
+#status {
+  text-align: center;
+  margin: 18px 0;
+  color: #20e6df;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #091321;
+  border: 1px solid #263a50;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 10px;
+}
+
+.result a {
+  color: #20e6df;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.result button {
+  width: auto;
+  margin: 0;
+  padding: 9px 12px;
+  font-size: 13px;
+}
+
+.note {
+  color: #91a5b9;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.8;
+  margin-top: 20px;
+}
 </style>
 </head>
-<body>
-<main>
-<h1>🎯 TikTok Hunter</h1>
-<p>Username Generator & Checker</p>
 
-<label>طول اليوزر</label>
+<body>
+<div class="container">
+
+<h1>🎯 TikTok Hunter</h1>
+<p class="subtitle">أداة توليد يوزرات تيك توك</p>
+
+<label>عدد الخانات</label>
 <select id="length">
-<option value="mixed">3 إلى 4 خانات</option>
-<option value="3">3 خانات</option>
-<option value="4">4 خانات</option>
+  <option value="3">3 خانات</option>
+  <option value="4" selected>4 خانات</option>
 </select>
 
-<button onclick="generate()">توليد 50 يوزر</button>
-<button onclick="copyAll()">نسخ القائمة</button>
+<label>عدد اليوزرات</label>
+<select id="count">
+  <option value="10">10 يوزرات</option>
+  <option value="20" selected>20 يوزر</option>
+  <option value="50">50 يوزر</option>
+  <option value="100">100 يوزر</option>
+</select>
+
+<button id="generate" onclick="generate()">
+⚡ صيد اليوزرات
+</button>
+
+<button class="secondary" onclick="copyAll()">
+📋 نسخ جميع اليوزرات
+</button>
+
+<div id="status">جاهز للبدء</div>
 <div id="results"></div>
-</main>
+
+<p class="note">
+هذه الأداة تولّد أسماء مرشحة فقط.
+التوفر الفعلي يحتاج إلى تحقق مستقل من تيك توك.
+</p>
+
+</div>
 
 <script>
-let names=[];
+const WORKER_URL =
+"https://tiktok-hunter-api.ahz305511.workers.dev";
 
-function generate(){
- const chars="abcdefghijklmnopqrstuvwxyz0123456789._";
- const length=document.getElementById("length").value;
- const used=new Set();
- names=[];
+let usernames = [];
 
- while(names.length<50){
-  let n=length==="mixed"?(Math.random()<.5?3:4):+length;
-  let s="";
-  for(let i=0;i<n;i++)
-   s+=chars[Math.floor(Math.random()*chars.length)];
+async function generate() {
+  const button = document.getElementById("generate");
+  const status = document.getElementById("status");
+  const results = document.getElementById("results");
 
-  if(s.startsWith(".")||s.endsWith(".")||
-     s.includes("..")||used.has(s))continue;
+  const length = document.getElementById("length").value;
+  const count = document.getElementById("count").value;
 
-  used.add(s);
-  names.push({name:s,status:"لم يتم التحقق"});
- }
- render();
+  button.disabled = true;
+  status.textContent = "جاري توليد اليوزرات...";
+  results.innerHTML = "";
+  usernames = [];
+
+  try {
+    const response = await fetch(
+      `${WORKER_URL}/generate?length=${length}&count=${count}`
+    );
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!data.success || !Array.isArray(data.usernames)) {
+      throw new Error("استجابة غير صحيحة");
+    }
+
+    usernames = data.usernames.map(item =>
+      typeof item === "string" ? item : item.username
+    );
+
+    usernames.forEach(username => {
+      const item = document.createElement("div");
+      item.className = "result";
+
+      const link = document.createElement("a");
+      link.textContent = "@" + username;
+      link.href = "https://www.tiktok.com/@" +
+        encodeURIComponent(username);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+
+      const copy = document.createElement("button");
+      copy.textContent = "نسخ";
+      copy.onclick = () => copyText(username);
+
+      item.appendChild(link);
+      item.appendChild(copy);
+      results.appendChild(item);
+    });
+
+    status.textContent =
+      `تم توليد ${usernames.length} يوزر بنجاح`;
+
+  } catch (error) {
+    status.textContent = "حدث خطأ: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
 }
 
-function render(){
- const box=document.getElementById("results");
- box.innerHTML="";
- names.forEach((item,i)=>{
-  const row=document.createElement("div");
-  row.className="item";
-
-  const info=document.createElement("div");
-  const name=document.createElement("strong");
-  name.textContent="@"+item.name;
-  const status=document.createElement("small");
-  status.textContent=" — "+item.status;
-  info.append(name,status);
-
-  const open=document.createElement("button");
-  open.textContent="تحقق";
-  open.onclick=()=>{
-   window.open("https://www.tiktok.com/@"+item.name,"_blank");
-   item.status="بانتظار التحقق اليدوي";
-   render();
-  };
-
-  const copy=document.createElement("button");
-  copy.textContent="نسخ";
-  copy.onclick=()=>navigator.clipboard.writeText(item.name);
-
-  row.append(info,open,copy);
-  box.append(row);
- });
+async function copyText(value) {
+  try {
+    await navigator.clipboard.writeText(value);
+    document.getElementById("status").textContent =
+      "تم النسخ بنجاح";
+  } catch {
+    document.getElementById("status").textContent =
+      "تعذر النسخ من المتصفح";
+  }
 }
 
-function copyAll(){
- if(!names.length)return alert("ولّد أسماء أولاً");
- navigator.clipboard.writeText(names.map(x=>x.name).join("\n"))
- .then(()=>alert("تم نسخ القائمة"));
+async function copyAll() {
+  if (!usernames.length) {
+    document.getElementById("status").textContent =
+      "ولّد اليوزرات أولاً";
+    return;
+  }
+
+  await copyText(usernames.join("\n"));
 }
 </script>
+
 </body>
 </html>
