@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TikTok Hunter</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#080b12;
+  color:white;
+  font-family:Arial,sans-serif;
+  padding:25px;
+}
+.container{
+  max-width:450px;
+  margin:60px auto;
+  background:#151b27;
+  padding:25px;
+  border-radius:20px;
+  border:1px solid #30394b;
+}
+h1{text-align:center;color:#25f4ee}
+p{text-align:center;color:#aaa}
+input{
+  width:100%;
+  padding:16px;
+  border-radius:10px;
+  border:1px solid #444;
+  background:#080b12;
+  color:white;
+  font-size:17px;
+  margin:15px 0;
+  direction:ltr;
+}
+button{
+  width:100%;
+  padding:15px;
+  border:0;
+  border-radius:10px;
+  background:#25f4ee;
+  color:#080b12;
+  font-size:17px;
+  font-weight:bold;
+}
+.result{
+  margin-top:20px;
+  text-align:center;
+  line-height:1.8;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎯 TikTok Hunter</h1>
+  <p>أداة فحص أسماء مستخدمي TikTok</p>
+
+  <input id="username"
+  placeholder="اكتب اليوزر هنا"
+  maxlength="24">
+
+  <button onclick="checkUser()">فحص اليوزر</button>
+
+  <div class="result" id="result">
+    أدخل اسم المستخدم للبدء
+  </div>
+</div>
+
+<script>
+function checkUser(){
+  const input=document.getElementById("username");
+  const result=document.getElementById("result");
+  const user=input.value.trim().replace(/^@/,"");
+
+  if(!/^[a-zA-Z0-9._]{2,24}$/.test(user)){
+    result.textContent="❌ صيغة اليوزر غير صحيحة";
+    return;
+  }
+
+  result.innerHTML=
+    "🔎 افتح صفحة اليوزر للتحقق من حالته<br><br>";
+
+  const link=document.createElement("a");
+  link.href="https://www.tiktok.com/@"+encodeURIComponent(user);
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.textContent="فتح حساب TikTok";
+  link.style.color="#25f4ee";
+  link.style.fontWeight="bold";
+
+  result.appendChild(link);
+}
+</script>
+</body>
+</html>
