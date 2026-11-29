@@ -8,89 +8,140 @@
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  background:#080b12;
-  color:white;
-  font-family:Arial,sans-serif;
-  padding:25px;
+ margin:0;padding:20px;
+ background:#080b12;color:white;
+ font-family:Arial,sans-serif;
 }
 .container{
-  max-width:450px;
-  margin:60px auto;
-  background:#151b27;
-  padding:25px;
-  border-radius:20px;
-  border:1px solid #30394b;
+ max-width:480px;margin:35px auto;
+ padding:24px;background:#151b27;
+ border:1px solid #30394b;
+ border-radius:20px;
 }
 h1{text-align:center;color:#25f4ee}
-p{text-align:center;color:#aaa}
-input{
-  width:100%;
-  padding:16px;
-  border-radius:10px;
-  border:1px solid #444;
-  background:#080b12;
-  color:white;
-  font-size:17px;
-  margin:15px 0;
-  direction:ltr;
+.sub{text-align:center;color:#aaa}
+select,input,button{
+ width:100%;padding:14px;
+ margin:9px 0;border-radius:10px;
+ font-size:16px;
+}
+select,input{
+ background:#080b12;color:white;
+ border:1px solid #444;
 }
 button{
-  width:100%;
-  padding:15px;
-  border:0;
-  border-radius:10px;
-  background:#25f4ee;
-  color:#080b12;
-  font-size:17px;
-  font-weight:bold;
+ border:0;background:#25f4ee;
+ color:#080b12;font-weight:bold;
+ cursor:pointer;
 }
-.result{
-  margin-top:20px;
-  text-align:center;
-  line-height:1.8;
+.secondary{background:#293449;color:white}
+#results{margin-top:18px}
+.item{
+ display:flex;align-items:center;
+ justify-content:space-between;
+ gap:8px;padding:12px;
+ background:#202a3a;border-radius:10px;
+ margin:8px 0;direction:ltr;
 }
+.item button{
+ width:auto;margin:0;padding:9px;
+ font-size:13px;
+}
+.status{color:#aaa;text-align:center}
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>🎯 TikTok Hunter</h1>
-  <p>أداة فحص أسماء مستخدمي TikTok</p>
+<h1>🎯 TikTok Hunter</h1>
+<p class="sub">Username Generator</p>
 
-  <input id="username"
-  placeholder="اكتب اليوزر هنا"
-  maxlength="24">
+<label>طول اليوزر</label>
+<select id="length">
+<option value="3">3 خانات</option>
+<option value="4" selected>4 خانات</option>
+<option value="mixed">3 إلى 4 خانات</option>
+</select>
 
-  <button onclick="checkUser()">فحص اليوزر</button>
+<label>عدد الاقتراحات</label>
+<select id="amount">
+<option value="10">10</option>
+<option value="25">25</option>
+<option value="50" selected>50</option>
+</select>
 
-  <div class="result" id="result">
-    أدخل اسم المستخدم للبدء
-  </div>
+<button onclick="generate()">🎯 توليد يوزرات</button>
+<button class="secondary" onclick="copyAll()">نسخ القائمة كاملة</button>
+
+<div id="results"></div>
+<p class="status" id="status"></p>
 </div>
 
 <script>
-function checkUser(){
-  const input=document.getElementById("username");
-  const result=document.getElementById("result");
-  const user=input.value.trim().replace(/^@/,"");
+let usernames=[];
 
-  if(!/^[a-zA-Z0-9._]{2,24}$/.test(user)){
-    result.textContent="❌ صيغة اليوزر غير صحيحة";
-    return;
+function generate(){
+ const length=document.getElementById("length").value;
+ const amount=Number(document.getElementById("amount").value);
+ const chars="abcdefghijklmnopqrstuvwxyz0123456789._";
+
+ usernames=[];
+ const used=new Set();
+
+ while(usernames.length<amount){
+  const size=length==="mixed"
+   ? Math.random()<0.5?3:4
+   : Number(length);
+
+  let name="";
+  for(let i=0;i<size;i++){
+   name+=chars[Math.floor(Math.random()*chars.length)];
   }
 
-  result.innerHTML=
-    "🔎 افتح صفحة اليوزر للتحقق من حالته<br><br>";
+  if(name.startsWith(".") || name.endsWith(".") ||
+     name.includes("..") || used.has(name)) continue;
 
-  const link=document.createElement("a");
-  link.href="https://www.tiktok.com/@"+encodeURIComponent(user);
-  link.target="_blank";
-  link.rel="noopener noreferrer";
-  link.textContent="فتح حساب TikTok";
-  link.style.color="#25f4ee";
-  link.style.fontWeight="bold";
+  used.add(name);
+  usernames.push(name);
+ }
 
-  result.appendChild(link);
+ render();
+ document.getElementById("status").textContent=
+ "تم توليد "+usernames.length+" اقتراحًا";
+}
+
+function render(){
+ const box=document.getElementById("results");
+ box.innerHTML="";
+
+ usernames.forEach((name)=>{
+  const item=document.createElement("div");
+  item.className="item";
+
+  const label=document.createElement("span");
+  label.textContent="@"+name;
+
+  const copy=document.createElement("button");
+  copy.textContent="نسخ";
+  copy.onclick=()=>navigator.clipboard.writeText(name);
+
+  const open=document.createElement("button");
+  open.textContent="فتح";
+  open.onclick=()=>window.open(
+   "https://www.tiktok.com/@"+name,"_blank"
+  );
+
+  item.append(label,copy,open);
+  box.appendChild(item);
+ });
+}
+
+function copyAll(){
+ if(!usernames.length){
+  alert("ولّد اليوزرات أولاً");
+  return;
+ }
+ navigator.clipboard.writeText(usernames.join("\n"))
+ .then(()=>alert("تم نسخ القائمة"));
 }
 </script>
 </body>
